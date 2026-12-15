@@ -11,15 +11,27 @@ const listElement = document.querySelector(".to-do__list");
 const formElement = document.querySelector(".to-do__form");
 const inputElement = document.querySelector(".to-do__input");
 
+const template = document.querySelector("#to-do__item-template");
+
 function loadTasks() {
   const tasks = localStorage.getItem("tasks");
-  if (tasks !== null)
-    items = JSON.parse(tasks);
+
+  if (tasks !== null) {
+    try {
+      const parsedTasks = JSON.parse(tasks);
+      if (
+        Array.isArray(parsedTasks) &&
+        parsedTasks.every((task) => typeof (task) === "string")
+      ) {
+        return parsedTasks;
+      }
+    } catch { }
+  }
+
   return items;
 }
 
 function createItem(item) {
-  const template = document.getElementById("to-do__item-template");
   const clone = template.content.querySelector(".to-do__item").cloneNode(true);
   const textElement = clone.querySelector(".to-do__item-text");
   const deleteButton = clone.querySelector(".to-do__item-button_type_delete");
@@ -41,13 +53,20 @@ function createItem(item) {
     items = getTasksFromDOM();
     saveTasks(items);
   });
-  
+
+  let elementValue;
+
   editButton.addEventListener("click", function () {
     textElement.setAttribute("contenteditable", true)
     textElement.focus();
+    elementValue = textElement.textContent;
   });
-  
+
   textElement.addEventListener("blur", function () {
+    textElement.textContent = textElement.textContent.trim();
+    if (textElement.textContent === "") {
+      textElement.textContent = elementValue;
+    }
     textElement.setAttribute("contenteditable", false)
     items = getTasksFromDOM();
     saveTasks(items);
@@ -58,10 +77,10 @@ function createItem(item) {
 
 function getTasksFromDOM() {
   const itemsNamesElements = document.querySelectorAll(".to-do__item-text");
-  tasks = [];
+  let tasks = [];
   itemsNamesElements.forEach(function (item) {
     tasks.push(item.textContent);
-  })
+  });
   return tasks;
 }
 
@@ -72,12 +91,14 @@ function saveTasks(tasks) {
 formElement.addEventListener("submit", function (evt) {
   evt.preventDefault();
 
-  const taskElement = createItem(inputElement.value);
-  listElement.prepend(taskElement);
-  items = getTasksFromDOM();
-  saveTasks(items);
+  if (inputElement.value.trim() !== "") {
+    const taskElement = createItem(inputElement.value);
+    listElement.prepend(taskElement);
+    items = getTasksFromDOM();
+    saveTasks(items);
 
-  inputElement.value = "";
+    inputElement.value = "";
+  }
 });
 
 items = loadTasks();
