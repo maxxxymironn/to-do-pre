@@ -76,7 +76,7 @@ function createItem(item) {
 }
 
 function getTasksFromDOM() {
-  const itemsNamesElements = document.querySelectorAll(".to-do__item-text");
+  const itemsNamesElements = listElement.querySelectorAll(".to-do__item-text");
   let tasks = [];
   itemsNamesElements.forEach(function (item) {
     tasks.push(item.textContent);
