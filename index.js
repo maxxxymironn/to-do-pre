@@ -25,7 +25,7 @@ function loadTasks() {
       ) {
         return parsedTasks;
       }
-    } catch { }
+    } catch (error) { }
   }
 
   return items;
@@ -62,12 +62,19 @@ function createItem(item) {
     elementValue = textElement.textContent;
   });
 
+  textElement.addEventListener("keydown", function (evt) {
+    if (evt.key === "Enter") {
+      evt.preventDefault();
+      textElement.blur();
+    }
+  });
+
   textElement.addEventListener("blur", function () {
     textElement.textContent = textElement.textContent.trim();
     if (textElement.textContent === "") {
       textElement.textContent = elementValue;
     }
-    textElement.setAttribute("contenteditable", false)
+    textElement.setAttribute("contenteditable", false);
     items = getTasksFromDOM();
     saveTasks(items);
   });
